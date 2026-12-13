@@ -149,12 +149,28 @@ func (h *Hetzner) CreateServer(ctx context.Context, spec provider.ServerSpec) (p
 	ordered := orderLocations(locNames, pref, strictRegion)
 
 	// 3) architecture-matched image
-	img, _, err := h.c.Image.GetByNameAndArchitecture(ctx, image, hcloud.Architecture(h.arch))
-	if err != nil {
-		return provider.Server{}, fmt.Errorf("lookup image %q: %w", image, err)
-	}
-	if img == nil {
-		return provider.Server{}, fmt.Errorf("image %q not found for arch %s", image, h.arch)
+	//    A numeric image is a snapshot/backup id (snapshots have no name, so a
+	//    name lookup can't find them); anything else is a system image name.
+	var img *hcloud.Image
+	if id, ok := imageID(image); ok {
+		img, _, err = h.c.Image.GetByID(ctx, id)
+		if err != nil {
+			return provider.Server{}, fmt.Errorf("lookup image id %d: %w", id, err)
+		}
+		if img == nil {
+			return provider.Server{}, fmt.Errorf("image id %d not found (snapshot ids: hcloud image list -t snapshot)", id)
+		}
+		if string(img.Architecture) != h.arch {
+			return provider.Server{}, fmt.Errorf("image id %d is %s, but this provider is set to %s", id, img.Architecture, h.arch)
+		}
+	} else {
+		img, _, err = h.c.Image.GetByNameAndArchitecture(ctx, image, hcloud.Architecture(h.arch))
+		if err != nil {
+			return provider.Server{}, fmt.Errorf("lookup image %q: %w", image, err)
+		}
+		if img == nil {
+			return provider.Server{}, fmt.Errorf("image %q not found for arch %s", image, h.arch)
+		}
 	}
 
 	labels := map[string]string{LabelClusterID: spec.ClusterID}
@@ -570,3 +586,9 @@ func isAvailabilityErr(err error) bool {
 
 // compile-time assertion that *Hetzner satisfies the interface
 var _ provider.Provider = (*Hetzner)(nil)
+
+// imageID reports whether image names a snapshot/backup by its numeric id.
+func imageID(image string) (int64, bool) {
+	id, err := strconv.ParseInt(strings.TrimSpace(image), 10, 64)
+	return id, err == nil && id > 0
+}

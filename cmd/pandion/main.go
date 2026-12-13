@@ -244,7 +244,7 @@ func runUp(args []string) {
 	capAdd := fs.String("cap-add", "", "comma-separated capabilities to grant the workload (e.g. NET_RAW)")
 	provisionTimeout := fs.Duration("provision-timeout", 0, "how long the provider may take to boot the server before up gives up and rolls back (default 10m; 25m with --gpu — Lambda GPU boots take 2–15+ min)")
 	setupTimeout := fs.Duration("setup-timeout", 0, "budget for everything after the server boots: cloud-init, sync, --setup, build, firewall (default 30m)")
-	image := fs.String("image", "", "base image for the node, where the provider lets you choose one (runpod: the container image; default "+runpod.DefaultImage+")")
+	image := fs.String("image", "", "base image for the node: hetzner = image name (e.g. ubuntu-24.04) or numeric snapshot id; digitalocean = image slug or numeric snapshot id; runpod = container image (default "+runpod.DefaultImage+"); lambda = not supported")
 	cloudTier := fs.String("cloud", "", "runpod: cloud tier, secure (default; RunPod data centers) or community (cheaper, community-hosted); also RUNPOD_CLOUD")
 	fShort, fLong := addFileFlag(fs, "", "cluster.yaml for a multi-node topology")
 	_ = fs.Parse(flagArgs)
@@ -1150,6 +1150,7 @@ func runLs(args []string) {
 			failed = true
 			continue
 		}
+		fillOverlayIPs(ps.Clusters) // from the local manifest (the provider doesn't know it)
 		if *gpuUtil {
 			fetchGPUUtils(ps.Clusters) // best-effort: SSH each GPU node for live utilization
 		}
@@ -1198,6 +1199,31 @@ func renderLs(w io.Writer, results []providerStatus, showGPUUtil bool) {
 			fmt.Fprintln(w)
 		}
 		fmt.Fprintf(w, "no active Pandion clusters at %s.\n", strings.Join(empty, ", "))
+	}
+}
+
+// fillOverlayIPs sets NodeStatus.OverlayIP from each cluster's local manifest.
+// Matched by public IP (as fetchGPUUtils does): providers differ in what
+// Server.Name holds. A cluster with no readable manifest (created elsewhere, or
+// torn down) keeps "".
+func fillOverlayIPs(clusters []orchestrator.ClusterStatus) {
+	for ci := range clusters {
+		c := &clusters[ci]
+		man, err := loadManifest(c.ClusterID)
+		if err != nil {
+			continue
+		}
+		byIP := map[string]string{}
+		for _, mn := range man.Nodes {
+			if mn.IP != "" {
+				byIP[mn.IP] = mn.OverlayIP
+			}
+		}
+		for ni := range c.Nodes {
+			if n := &c.Nodes[ni]; n.IP != "" {
+				n.OverlayIP = byIP[n.IP]
+			}
+		}
 	}
 }
 
@@ -1295,7 +1321,8 @@ func renderStatusJSONMulti(w io.Writer, results []providerStatus, multi bool) er
 		GPUUtil       *int    `json:"gpu_util,omitempty"`
 		Region        string  `json:"region"`
 		IP            string  `json:"ip"`
-		State         string  `json:"state"` // "running", or the provider's state, e.g. "terminating"
+		OverlayIP     string  `json:"overlay_ip"` // WireGuard overlay address; "" when the cluster has no overlay
+		State         string  `json:"state"`      // "running", or the provider's state, e.g. "terminating"
 		UptimeSeconds int64   `json:"uptime_seconds"`
 		UptimeKnown   bool    `json:"uptime_known"`
 		Hourly        float64 `json:"hourly"`
@@ -1341,7 +1368,7 @@ func renderStatusJSONMulti(w io.Writer, results []providerStatus, multi bool) er
 					state = "running"
 				}
 				jn := jsonNode{
-					Name: n.Name, Type: n.Type, GPU: gpu, Region: n.Region, IP: n.IP, State: state,
+					Name: n.Name, Type: n.Type, GPU: gpu, Region: n.Region, IP: n.IP, OverlayIP: n.OverlayIP, State: state,
 					UptimeSeconds: int64(n.Age.Seconds()),
 					UptimeKnown:   ageKnown(n),
 					Hourly:        n.Hourly.Amount,

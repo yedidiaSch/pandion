@@ -437,7 +437,7 @@ unit-tested packages (`harden` → `overlay` → `firewall` → `discovery` → 
 | `pandion debug --id ID [--node N] [--pid N] [--print]` | Attach your local debugger to a remote process over the overlay |
 | `pandion debug share --id ID [--node N] [--expires 2h]` | Grant a teammate a scoped, expiring, revocable remote-debug token |
 | `pandion debug join <token>` · `unshare --id ID --all` | Accept a shared grant · revoke it |
-| `pandion ls` / `status [--json]` | List live clusters/nodes with uptime, state, and live cost, at every provider you have credentials for (or `--provider`) |
+| `pandion ls` / `status [--json]` | List live clusters/nodes with uptime, state, and live cost, at every provider you have credentials for (or `--provider`); `--json` also gives each node's `overlay_ip` (`""` without an overlay) |
 | `pandion reap [--older-than DUR] [--yes]` | Destroy orphaned Pandion nodes across clusters |
 | `pandion doctor` | Report where local state diverges from the provider (stale/leaked) and how to fix it |
 | `pandion down --id ID [--yes]` | Idempotent, verified teardown that waits until the provider no longer lists the servers. The provider comes from local records (manifest, state journal, or lockfile), so `--provider` is optional |
@@ -451,8 +451,20 @@ unit-tested packages (`harden` → `overlay` → `firewall` → `discovery` → 
 Selected `up` flags: `--packages`, `--setup`, `--no-run`, `--dry-run`, `--max-cost N`,
 `--lock FILE`, `--encrypt-workspace`, `--engine docker`, `--no-toolchain`, `--no-firewall`,
 `--no-overlay`, `--egress-allow <cidr,...>`, `--ttl DUR` / `--no-ttl`,
-`--provision-timeout DUR` / `--setup-timeout DUR`. If provisioning fails or times out, `up` destroys
+`--provision-timeout DUR` / `--setup-timeout DUR`, `--image` (also `image:` in cluster.yaml). If provisioning fails or times out, `up` destroys
 whatever the provider already launched, so no node is left billing. Respects `NO_COLOR`.
+
+**Base images and snapshots.** `--image` / `image:` picks the node's base image:
+
+| Provider | Value |
+|---|---|
+| Hetzner | image name (`ubuntu-24.04`, default) or a numeric **snapshot id** (`hcloud image list -t snapshot`); the snapshot's architecture must match |
+| DigitalOcean | image slug (`ubuntu-24-04-x64`, default) or a numeric **snapshot id** (`doctl compute snapshot list`); only the regions holding the snapshot are tried |
+| RunPod | container image (default `nvidia/cuda:12.8.1-devel-ubuntu24.04`) |
+| Lambda | not supported (always Lambda Stack); `up` refuses an image instead of ignoring it |
+
+A snapshot must still run cloud-init on first boot (build it from a stock Ubuntu image), since
+Pandion bootstraps and hardens the node through cloud-init.
 
 ## Platform support
 

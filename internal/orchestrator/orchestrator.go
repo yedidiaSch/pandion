@@ -332,6 +332,7 @@ type NodeStatus struct {
 	Hourly                 provider.Money   // zero = price unknown
 	GPU                    provider.GPUInfo // zero = CPU node
 	GPUUtil                int              // live GPU utilization %; -1 = not measured/unknown
+	OverlayIP              string           // WireGuard overlay address from the local manifest; "" = none/unknown
 }
 
 // ClusterStatus aggregates a cluster's running nodes and its rolled-up cost.
