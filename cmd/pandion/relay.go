@@ -160,7 +160,7 @@ func runRelayShare(args []string) {
 	expires := fs.Duration("expires", 4*time.Hour, "how long the link is valid")
 	user := fs.String("user", "pandion-lab", "scoped non-root login user on the target")
 	readOnly := fs.Bool("read-only", false, "view-only: the participant sees the terminal but cannot type")
-	record := fs.Bool("record", false, "record the terminal session on the relay node (fetch with `relay recordings`)")
+	record := fs.Bool("record", false, "record the terminal session on the relay node (fetch with 'relay recordings')")
 	_ = fs.Parse(args)
 	requireID("relay share", *id)
 	initAudit()

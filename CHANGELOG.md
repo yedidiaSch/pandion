@@ -6,6 +6,8 @@ versions follow [SemVer](https://semver.org). Each released version's artifacts 
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-13
+
 ### Added
 - **RunPod provider (`--provider runpod`).** Per-second-billed GPU pods through RunPod's REST
   API v2, with `list-gpus` (live availability), `--dry-run`/`--max-cost` pricing, `--cloud
@@ -110,6 +112,13 @@ versions follow [SemVer](https://semver.org). Each released version's artifacts 
 - **Honest idle-TTL cost copy.** The idle TTL powers a node *off* (it does not destroy it) and
   stopped nodes keep billing; corrected the `up` notice, `--max-cost` help, and cost docs that
   implied spend stopped at the TTL.
+- **`-h` output showed fake argument names.** Go's `flag` package takes the first
+  backticked word in a usage string as the argument name, so help printed e.g.
+  `-gpu pandion list-gpus` and `-max-cost pandion down`. Usage strings now use plain quotes.
+- **Literal `%%` in help** for `--gpu-idle-util` and `ls --gpu-util`; now `%`.
+- **`--max-cost` is described as what it is:** a projected-cost guard (hourly × idle TTL)
+  checked before provisioning, not a billing limit — a stopped node, or a RunPod pod, keeps
+  billing until `down`/`reap`.
 
 ## [0.7.1] — 2026-07-12
 

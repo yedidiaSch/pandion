@@ -69,7 +69,7 @@ secure by default and leaves nothing behind.
 | Dependencies | Built-in C++ toolchain, plus apt `packages:` and arbitrary `setup:` commands (pip/npm/curl) installed in the build window |
 | Durable runs | Workloads run under tmux; `Ctrl+C` detaches without killing them, and `pandion attach` reconnects to the live multiplexed streams |
 | Deploy / run split | `--no-run` deploys without launching; `pandion start` runs the workloads on demand |
-| Cost-aware | Live cost in `ls`/`status`, `--dry-run` cost preview, `--max-cost` budget cap, and a `reap` orphan sweep |
+| Cost-aware | Live cost in `ls`/`status`, `--dry-run` cost preview, `--max-cost` projected-cost guard, and a `reap` orphan sweep |
 | Reproducible & signed | Toolchain-version lockfile (`--lock`); keyless-cosign-signed releases with per-archive SBOMs |
 | Native or Docker | Toolchain on the host (as `pandion-run`) or a hardened container — single node and per node in clusters |
 | IDE debug-attach | `pandion debug` attaches your local VS Code debugger to a remote process over the overlay — remote `gdb` driven through the pinned SSH pipe, no new port or agent |
