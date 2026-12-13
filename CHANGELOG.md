@@ -6,6 +6,16 @@ versions follow [SemVer](https://semver.org). Each released version's artifacts 
 
 ## [Unreleased]
 
+### Fixed
+- **`up` reported "firewall apply FAILED … NOT locked down" on nodes that were locked down**
+  (seen on Hetzner, exit 7). On a fresh node nothing used conntrack, so the SSH connection running
+  `nft -f` was picked up mid-stream when the ruleset went live; its next outbound packet counted as
+  new and got the output chain's TCP reset (added in 0.8.0), killing the session before it sent an
+  exit status. Pandion now loads conntrack on a separate connection before the apply, and if an
+  apply session still ends without an exit status it reconnects and checks a per-apply marker in
+  the ruleset. It reports success only if that marker is live; an nft error or a missing marker
+  stays a failure. Applies to `up`, cluster `up`, and `lockdown`.
+
 ## [0.8.1] — 2026-12-13
 
 ### Added

@@ -984,8 +984,7 @@ func upClusterHetzner(o *orchestrator.Orchestrator, cl *config.Cluster, id strin
 			BlockMetadata:  p.blockMeta,                       // S-F (honors security.block_metadata_service)
 			AuditOnly:      auditFW,                           // --firewall-audit: dry-run, log not drop (P2.2)
 		})
-		cmd := "echo " + b64(rules) + " | base64 -d | nft -f -"
-		if _, err := envssh.Run(ctx, p.ip+":22", "root", login.Signer, p.host.Public, cmd); err != nil {
+		if _, err := applyFirewall(ctx, p.ip+":22", login.Signer, p.host.Public, rules); err != nil {
 			fmt.Fprintf(os.Stderr, "firewall apply FAILED on %s: %v — this node is NOT locked down\n", p.name, err)
 			degraded = true
 		}

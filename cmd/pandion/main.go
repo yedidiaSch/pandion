@@ -838,9 +838,7 @@ func upHetzner(o *orchestrator.Orchestrator, opt hetznerUpOpts) {
 			BlockMetadata:     true, // S-F: no workload may read cloud metadata
 			AuditOnly:         opt.firewallAudit,
 		})
-		b64 := base64.StdEncoding.EncodeToString([]byte(rules))
-		applyCmd := "echo " + b64 + " | base64 -d | nft -f -"
-		if out, err := envssh.Run(ctx, addr, "root", login.Signer, host.Public, applyCmd); err != nil {
+		if out, err := applyFirewall(ctx, addr, login.Signer, host.Public, rules); err != nil {
 			fmt.Fprintf(os.Stderr, "firewall apply failed: %v\n%s(node left running)\n", err, out)
 			liveNodeHints(prov, id)
 			os.Exit(codeInfraDegraded)

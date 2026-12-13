@@ -95,10 +95,9 @@ func runLockdown(args []string) {
 		BlockMetadata: true, // S-F: no workload may read cloud metadata
 		AuditOnly:     *auditMode,
 	})
-	cmd := "echo " + b64(rules) + " | base64 -d | nft -f -"
 	for _, n := range man.Nodes {
 		pinned, _ := parsePinned(n.HostPub)
-		if _, err := envssh.Run(ctx, n.OverlayIP+":22", "root", signer, pinned, cmd); err != nil {
+		if _, err := applyFirewall(ctx, n.OverlayIP+":22", signer, pinned, rules); err != nil {
 			fmt.Fprintf(os.Stderr, "lockdown: firewall apply failed on %s: %v\n", n.Name, err)
 			os.Exit(6)
 		}
