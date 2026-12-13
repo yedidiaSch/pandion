@@ -152,6 +152,19 @@ func (d *DO) CreateServer(ctx context.Context, spec provider.ServerSpec) (provid
 	}
 	regions := orderRegions(regionsOf(cands), pref, strictRegion)
 
+	// A numeric image is a snapshot/custom image id. Snapshots live only in the
+	// regions they were copied to, so restrict the search to those.
+	if id, ok := imageID(image); ok {
+		im, _, err := d.c.Images.GetByID(ctx, id)
+		if err != nil {
+			return provider.Server{}, fmt.Errorf("lookup image id %d: %w", id, err)
+		}
+		regions = intersectRegions(regions, im.Regions)
+		if len(regions) == 0 {
+			return provider.Server{}, fmt.Errorf("image id %d (%s) is only in regions %v, where no matching size is available; copy the snapshot to another region or pick a size/region it has", id, im.Name, im.Regions)
+		}
+	}
+
 	// register the login key so it lands in root's authorized_keys.
 	var sshKeys []godo.DropletCreateSSHKey
 	if spec.LoginPubKey != "" {
@@ -181,7 +194,7 @@ func (d *DO) CreateServer(ctx context.Context, spec provider.ServerSpec) (provid
 				Name:     dropletName(spec.ClusterID, spec.Name),
 				Region:   region,
 				Size:     s.Slug,
-				Image:    godo.DropletCreateImage{Slug: img},
+				Image:    createImage(img),
 				SSHKeys:  sshKeys,
 				Tags:     tags,
 				UserData: spec.UserData,
@@ -523,4 +536,30 @@ func keyMaterial(pub string) string {
 		return f[1]
 	}
 	return strings.TrimSpace(pub)
+}
+
+// imageID reports whether image names a snapshot/custom image by numeric id
+// (rather than a public image slug such as "ubuntu-24-04-x64").
+func imageID(image string) (int, bool) {
+	id, err := strconv.Atoi(strings.TrimSpace(image))
+	return id, err == nil && id > 0
+}
+
+// createImage builds the create-request image: by id for a snapshot, else by slug.
+func createImage(image string) godo.DropletCreateImage {
+	if id, ok := imageID(image); ok {
+		return godo.DropletCreateImage{ID: id}
+	}
+	return godo.DropletCreateImage{Slug: image}
+}
+
+// intersectRegions keeps the regions (in order) that are also in allowed.
+func intersectRegions(regions, allowed []string) []string {
+	var out []string
+	for _, r := range regions {
+		if contains(allowed, r) {
+			out = append(out, r)
+		}
+	}
+	return out
 }

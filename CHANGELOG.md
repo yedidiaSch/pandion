@@ -6,6 +6,21 @@ versions follow [SemVer](https://semver.org). Each released version's artifacts 
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-13
+
+### Added
+- **`overlay_ip` per node in `ls`/`status --json`**, read from the local manifest (matched by
+  public IP); `""` when the cluster has no overlay or no local manifest. Additive: no existing
+  field changed.
+- **Snapshot ids as `--image` / `image:` on Hetzner and DigitalOcean.** A numeric value is
+  looked up as a snapshot/custom image id (snapshots have no name, so the old name lookup could
+  not find them). Hetzner checks the snapshot's architecture; DigitalOcean only tries the
+  regions the snapshot is in.
+
+### Changed
+- **Lambda refuses `--image` / `image:`** instead of silently ignoring it (Lambda always boots
+  Lambda Stack), so a config expecting a custom image fails fast before anything bills.
+
 ## [0.8.0] — 2026-12-13
 
 ### Added

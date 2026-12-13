@@ -138,8 +138,12 @@ func (l *Lambda) Name() string { return "lambda" }
 
 // CreateServer launches a GPU instance. Lambda is GPU-only: the request must
 // carry a GPU (or an exact type). The CUDA-native image is inherent (Lambda
-// Stack), so spec.Image is ignored. spec.UserData is passed as cloud-init.
+// Stack); a custom image (spec.Image) is refused rather than silently ignored.
+// spec.UserData is passed as cloud-init.
 func (l *Lambda) CreateServer(ctx context.Context, spec provider.ServerSpec) (provider.Server, error) {
+	if img := strings.TrimSpace(spec.Image); img != "" {
+		return provider.Server{}, fmt.Errorf("lambda: custom images are not supported (got image %q); instances boot Lambda Stack — install extra software with --setup", img)
+	}
 	if !spec.GPU.Wanted() && spec.Type == "" {
 		return provider.Server{}, fmt.Errorf("lambda only provisions GPU instances — pass --gpu MODEL (see `pandion list-gpus --provider lambda`)")
 	}

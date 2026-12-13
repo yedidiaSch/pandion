@@ -3,6 +3,7 @@
 package digitalocean
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -111,4 +112,21 @@ func slugs(ss []sizeInfo) []string {
 		out[i] = s.Slug
 	}
 	return out
+}
+
+func TestImageRef_SlugVsSnapshotID(t *testing.T) {
+	if got := createImage("ubuntu-24-04-x64"); got.Slug != "ubuntu-24-04-x64" || got.ID != 0 {
+		t.Fatalf("slug: %+v", got)
+	}
+	if got := createImage("123456789"); got.ID != 123456789 || got.Slug != "" {
+		t.Fatalf("snapshot id: %+v", got)
+	}
+	for _, s := range []string{"", "0", "-5", "gpu-h100x1-base"} {
+		if _, ok := imageID(s); ok {
+			t.Errorf("imageID(%q) = true, want false", s)
+		}
+	}
+	if got := intersectRegions([]string{"nyc3", "fra1", "ams3"}, []string{"ams3", "nyc3"}); strings.Join(got, ",") != "nyc3,ams3" {
+		t.Fatalf("intersectRegions = %v", got)
+	}
 }

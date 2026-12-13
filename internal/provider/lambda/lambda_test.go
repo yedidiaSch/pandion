@@ -440,3 +440,17 @@ func TestNameRoundTrip(t *testing.T) {
 		t.Fatal("foreign instance name must yield empty cluster")
 	}
 }
+
+// A custom image is refused, not silently ignored (Lambda always boots Lambda Stack).
+func TestCreate_RefusesCustomImage(t *testing.T) {
+	l, launches, _ := stubServer(t)
+	_, err := l.CreateServer(context.Background(), provider.ServerSpec{
+		Name: "n", ClusterID: "c", Image: "my-snapshot", GPU: provider.GPUReq{Model: "a100", Count: 1},
+	})
+	if err == nil || !strings.Contains(err.Error(), "custom images are not supported") {
+		t.Fatalf("err = %v, want custom-image refusal", err)
+	}
+	if len(*launches) != 0 {
+		t.Fatalf("launched %d instances, want 0", len(*launches))
+	}
+}
