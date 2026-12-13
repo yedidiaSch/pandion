@@ -6,6 +6,8 @@ versions follow [SemVer](https://semver.org). Each released version's artifacts 
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-13
+
 ### Fixed
 - **`up` reported "firewall apply FAILED … NOT locked down" on nodes that were locked down**
   (seen on Hetzner, exit 7). On a fresh node nothing used conntrack, so the SSH connection running
