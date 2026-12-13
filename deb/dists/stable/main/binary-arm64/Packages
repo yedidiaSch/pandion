@@ -1,0 +1,15 @@
+Package: pandion
+Version: 0.8.2
+Architecture: arm64
+Maintainer: Pandion authors <noreply@github.com>
+Installed-Size: 14016
+Homepage: https://github.com/yedidiaSch/pandion
+Priority: optional
+Section: 
+Filename: pool/main/p/pandion/pandion_0.8.2_arm64.deb
+Size: 5407242
+SHA256: aca1a95db21e4e6264647d50e5bcbbb281557dc29e882461db71ca5b225ccfcb
+SHA1: 4bb35ba30301060f9d48e9a639c34b123fe8eae2
+MD5sum: dd46301325c5b706beca6e5b8db34d91
+Description: Provision, harden & orchestrate C++/IPC dev & test environments
+

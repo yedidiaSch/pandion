@@ -1,0 +1,47 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: Pandion
+Label: Pandion
+Codename: stable
+Date: Sun, 13 Dec 2026 11:57:25 UTC
+Architectures: amd64 arm64
+Components: main
+Description: Pandion apt repository
+MD5Sum:
+ 8f76d898e0bb01345da0a37f63a88632 507 main/binary-amd64/Packages
+ c4646c5236dbca0c03911de5467ca625 378 main/binary-amd64/Packages.gz
+ a4ee5e2cede52c279b8a65252e6d9453 103 main/binary-amd64/Release
+ e1b7f39af18b43df5f21609b3ac1827b 507 main/binary-arm64/Packages
+ dc2072a623b7aedc520001efe0fe5f74 380 main/binary-arm64/Packages.gz
+ e1676f6cac4cc2002af7e8a207465920 103 main/binary-arm64/Release
+SHA1:
+ 5a75cf46d09f40b3c242ff4e85eba48068239e45 507 main/binary-amd64/Packages
+ e0b0075b5fbe74ccd03eeecc48c09d4cfe00653b 378 main/binary-amd64/Packages.gz
+ f53c611f3bbc03292f0f75cd416ec69d47265e52 103 main/binary-amd64/Release
+ c593d25d8dae46175e7c3c40b85ef49e1cfdc84f 507 main/binary-arm64/Packages
+ ed09bbf0d9af8d977732dc5e81c7b567c8e1a58f 380 main/binary-arm64/Packages.gz
+ f894b09e87bdcd1b2801a98dac8da145c204f507 103 main/binary-arm64/Release
+SHA256:
+ 1ee79f683db5243f038d4a6b23b036f125f8d9c8c9bcd088860ba7ca58832576 507 main/binary-amd64/Packages
+ 6f9b7acf1750b830ac253c6e88c8f0fa54b45d3f076706aba5f2a9be48730ffa 378 main/binary-amd64/Packages.gz
+ e96d4a799823db9f654834a5049e16a041706fd2699d7a0a685dbe86cbbb0e7b 103 main/binary-amd64/Release
+ c1f7f3441ec7f3f854b313eb4061fdc1df2519e856adb53df2e2b919b6e120d0 507 main/binary-arm64/Packages
+ 924f281d2819454e735fe9d4c7dc8d0a44e95c4bb44fe388624915ae3f9f4164 380 main/binary-arm64/Packages.gz
+ 751b51734094c6d12698c4589dbbd8bc4805f4c7b1e2d79de19a34fd51ef0368 103 main/binary-arm64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEihkEWiRm7TaKojhomI6foDNiDi8FAmseiCUACgkQmI6foDNi
+Di+prg/9Hbet8EczGMaru6nucX1RgB1niTyOedcoC0zdUf/00fc0eEnnWZJnsxY5
+cmAGgDCynK2rrc2bYpsZLVXlG0nE+xGtCeFH0C/WnaY49GG3hx+Rm4WXrwg3OWYe
+RrC4PFKX0B5F9eyav5JlDqxwbXbp3vkFg3UCy1eZzKnKkybQtv3w3sylAxytgE51
+TJnl9G6n+5vRHv6ZJC1TYmj4yYIBV9r0Gyub1/59rXoaDUjU5R1jTpaqhkYdFCt5
+uUQX8y3d4mkwx0XH496ex4dH/oxc36gwGNUV2aeTI4uc0SifzZHKiuiLZoUR01DK
+VZ3fCGZ1zIhy3xqjsTUh4ZONl9PGq3ZGfnPwhWYnsM5z1N9oyvqek24jbLRlEPqp
+Hjp5n5wcy6T7hIy/p0VQJRSmRvT+lhxVX8yySspQ3Drk/HxP4NILgmEt/UEpuKpV
+dD4vn3XHHxEH3Nytv8eDFx7Pd72eHl1ENJ1YB7ciV+prTqKvljz3RVC398W9AGMC
+Ce4qngFM0dlp0fSsOCEBlF3bGuCXs3iSTdPf5BT9aLHXj7IxDeNQLUo3jUTJHy+P
+Qrz4A5OQiqRFCzGpnjjKg3i6IstaRJEkxeiCtiu5mnX0R78IohZadSZnrOHeMm4Z
+UQ5HmenpxnDbh39adVo0egAaSXBAaLN3+W1UuzmLZrf+f9Rj2w8=
+=nX5F
+-----END PGP SIGNATURE-----
