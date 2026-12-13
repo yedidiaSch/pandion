@@ -28,7 +28,7 @@ import (
 func runLockdown(args []string) {
 	fs := newCmdFlagSet("lockdown")
 	id := fs.String("id", "", "cluster id (required)")
-	auditMode := fs.Bool("audit", false, "DRY RUN: apply the deny-all in audit mode — log what would be dropped but enforce nothing (inspect with `journalctl -k | grep pandion-audit`)")
+	auditMode := fs.Bool("audit", false, "DRY RUN: apply the deny-all in audit mode — log what would be dropped but enforce nothing (inspect with 'journalctl -k | grep pandion-audit')")
 	_ = fs.Parse(args)
 	if *id == "" {
 		fmt.Fprintln(os.Stderr, "lockdown: --id is required")
